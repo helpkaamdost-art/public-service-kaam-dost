@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Spring Boot / Maven build output (backend/)
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Environment files.
+#
+# `.env*.local` alone does NOT match a plain `.env`, which is the file people
+# most often drop a real key into. Ignore every variant and re-admit the
+# example, so the repo documents what is needed without leaking values.
+.env
+.env.*
+!.env.example
+
+# Credentials and certificates
+*.pem
+*.key
+*.p12
+*.keystore
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Deployment
+.vercel

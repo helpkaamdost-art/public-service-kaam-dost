@@ -1,0 +1,31 @@
+# PostgreSQL 16 with PostGIS for local development.
+#
+#   docker compose up -d
+#   docker compose logs -f db
+#   docker compose down -v      # -v also drops the volume, forcing a clean re-migrate
+#
+# The postgis/postgis image ships the extension pre-installed; V1 only has to
+# CREATE EXTENSION. A plain postgres image would fail the first migration.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: kaamdost-db
+    environment:
+      POSTGRES_DB: kaamdost
+      POSTGRES_USER: kaamdost
+      POSTGRES_PASSWORD: kaamdost
+      # Deterministic collation so ORDER BY behaves the same everywhere.
+      POSTGRES_INITDB_ARGS: "--locale=C --encoding=UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - kaamdost-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kaamdost -d kaamdost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kaamdost-pgdata:

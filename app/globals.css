@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Theme tokens
+   ---------------------------------------------------------------------------
+
+   Every colour in the site resolves to one of these. Dark mode swaps the values
+   and nothing else changes — see the note in tailwind.config.ts.
+
+   The dark scale is inverted rather than merely darkened. `slate-900` is used
+   for headings, so it has to be the colour that contrasts *most* with the page:
+   near-black on light, near-white on dark. Reading the numbers as "prominence"
+   rather than "darkness" makes the pairs below make sense.
+
+   Values are space-separated RGB channels so that alpha modifiers such as
+   `bg-slate-900/70` still work.
+   --------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --c-surface: 255 255 255;
+  --c-surface-muted: 248 250 252;
+
+  --c-slate-50: 248 250 252;
+  --c-slate-100: 241 245 249;
+  --c-slate-200: 226 232 240;
+  --c-slate-300: 203 213 225;
+  /* Tailwind's own slate-400 is #94a3b8, which measures 2.56:1 on white and
+     fails WCAG AA. It is used here for file sizes and dimensions — small, but
+     information rather than decoration — so it is darkened to clear 4.5:1. */
+  --c-slate-400: 100 116 139;
+  --c-slate-500: 100 116 139;
+  --c-slate-600: 71 85 105;
+  --c-slate-700: 51 65 85;
+  --c-slate-800: 30 41 59;
+  --c-slate-900: 15 23 42;
+
+  --c-brand-50: 238 246 255;
+  --c-brand-100: 217 235 255;
+  --c-brand-200: 188 217 255;
+  --c-brand-500: 37 99 235;
+  --c-brand-600: 29 78 216;
+  --c-brand-700: 30 64 175;
+
+  /* Brand-coloured *text*, kept separate from brand-coloured *fills*.
+     `bg-brand-600` needs to be dark enough for white text to sit on it;
+     `text-brand-600` needs to be light enough to read against a dark card.
+     In dark mode those pull in opposite directions and one value cannot serve
+     both, so accent exists for the text case. */
+  --c-accent: 29 78 216;
+
+  --c-red-50: 254 242 242;
+  --c-red-200: 254 202 202;
+  --c-red-500: 239 68 68;
+  --c-red-600: 220 38 38;
+  --c-red-700: 185 28 28;
+
+  --c-amber-50: 255 251 235;
+  --c-amber-200: 253 230 138;
+  --c-amber-800: 146 64 14;
+
+  --c-emerald-50: 236 253 245;
+  --c-emerald-700: 4 120 87;
+
+  /* Two places need a colour that does not flip: a code block that is dark in
+     both themes, and the checkerboard behind transparent images. */
+  --c-inverse-bg: 15 23 42;
+  --c-inverse-text: 241 245 249;
+  --checker-a: #f1f5f9;
+  --checker-b: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --c-surface: 30 41 59;
+  --c-surface-muted: 15 23 42;
+
+  --c-slate-50: 15 23 42;
+  --c-slate-100: 30 41 59;
+  --c-slate-200: 51 65 85;
+  --c-slate-300: 71 85 105;
+  --c-slate-400: 148 163 184;
+  --c-slate-500: 148 163 184;
+  --c-slate-600: 203 213 225;
+  --c-slate-700: 226 232 240;
+  --c-slate-800: 241 245 249;
+  --c-slate-900: 248 250 252;
+
+  /* Brand blue is lightened. #1d4ed8 is legible on white and muddy against a
+     dark page, and a call-to-action that recedes into the background is worse
+     than one that is slightly off-brand. */
+  --c-brand-50: 30 41 59;
+  --c-brand-100: 30 58 138;
+  --c-brand-200: 30 64 175;
+  --c-brand-500: 96 165 250;
+  --c-brand-600: 37 99 235;
+  --c-brand-700: 147 197 253;
+
+  /* #2563eb as text on a #1e293b card measures 2.83:1 — unreadable. This
+     clears 8:1 while the button fill above stays dark enough for white text. */
+  --c-accent: 147 197 253;
+
+  /* Status colours invert the same way: the tinted background goes dark and
+     the text goes light, so an error stays an error rather than becoming a
+     glaring white panel in a dark page. */
+  --c-red-50: 69 10 10;
+  --c-red-200: 127 29 29;
+  --c-red-500: 248 113 113;
+  --c-red-600: 248 113 113;
+  --c-red-700: 252 165 165;
+
+  --c-amber-50: 69 26 3;
+  --c-amber-200: 120 53 15;
+  --c-amber-800: 253 230 138;
+
+  --c-emerald-50: 6 44 34;
+  --c-emerald-700: 110 231 183;
+
+  --c-inverse-bg: 2 6 23;
+  --c-inverse-text: 226 232 240;
+  --checker-a: #0f172a;
+  --checker-b: #1e293b;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface-muted text-slate-900 antialiased;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200 bg-surface p-5 shadow-sm;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-slate-900
+           outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2
+           text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-ghost {
+    @apply btn border border-slate-300 bg-surface text-slate-700 hover:bg-slate-100;
+  }
+  .chip {
+    @apply rounded-full border px-3 py-1 text-sm font-medium transition;
+  }
+
+  /* Stays dark in both themes — it is sample output, not page furniture. */
+  .code-block {
+    background: rgb(var(--c-inverse-bg));
+    color: rgb(var(--c-inverse-text));
+  }
+
+  /* Sits on top of a rendered PDF page, which is white paper in either theme.
+     Using `bg-slate-900/70` here would invert to near-white in dark mode and
+     put white text on a white thumbnail. Both inverse values are dark, so this
+     stays legible. */
+  .page-badge {
+    background: rgb(var(--c-inverse-bg) / 0.72);
+    color: #ffffff;
+  }
+
+  /* Behind transparent images, so the user can see what is actually
+     transparent rather than guessing against a flat panel. */
+  .checkerboard {
+    background-image: repeating-conic-gradient(
+      var(--checker-a) 0 25%,
+      var(--checker-b) 0 50%
+    );
+    background-size: 16px 16px;
+  }
+}
