@@ -230,19 +230,49 @@ drop them, defeating the point.
 
 ## Deploy
 
+Step-by-step instructions, written for someone who has not done this before,
+are in **[DEPLOY.md](./DEPLOY.md)**. The short version:
+
 ```bash
-npx vercel --prod
+git push          # to GitHub
+                  # then import the repo at vercel.com — free tier, no card
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the real domain so canonicals, `sitemap.xml` and
-`robots.txt` point at production rather than the placeholder.
+`NEXT_PUBLIC_SITE_URL` can be left unset. `SITE.url` falls back to the
+production address Vercel supplies, so canonicals and the sitemap are correct
+without configuration — which matters, because a canonical tag pointing at a
+domain you do not own tells Google to index that one instead and takes the
+whole site out of the results. Obviously wrong (`localhost`) is safer than
+plausibly wrong, because plausibly wrong ships.
 
-After the first deploy: submit the sitemap in Google Search Console. Prerendered
+After deploying, submit `sitemap.xml` in Google Search Console. Prerendered
 pages do nothing until they are discovered.
+
+## Analytics
+
+Off unless `NEXT_PUBLIC_UMAMI_ID` is set — no script loads, no requests are
+made, and a clone of this repo sends nothing anywhere.
+
+Umami rather than the obvious choice: Google Analytics is ~50KB on a site whose
+pitch is that it loads fast, and sits awkwardly beside a privacy promise. Umami
+is ~2KB, cookieless, honours Do Not Track, and — the deciding factor — includes
+custom events on its free tier, which Vercel's own analytics reserves for paid
+plans. Custom events are the whole point here.
+
+**Page views alone would be misleading.** A page can look successful while
+every visitor gives up on it. Each tool fires an event when a job *completes*,
+so the gap between 500 views and 12 completions is visible — and that gap is the
+only signal that a tool is confusing, too slow on a phone, or quietly broken.
+
+`lib/analytics.ts` enforces the boundary: the event payload is a named
+interface, not a loose record, so nothing derived from the user's file can be
+added without a deliberate edit. Counts are bucketed. What is sent is what the
+user *asked for* — the preset they picked, whether we hit it — never anything
+about their document.
 
 ## Housekeeping
 
-- An empty file named `npm` in the project root is leftover from a failed install
-  — safe to delete.
 - `backend/` is the parked Spring Boot marketplace. It does not build as part of
   this project and has no effect on the site.
+- `docs/` holds the original planning document, kept for history. It describes
+  the marketplace direction that was later abandoned.

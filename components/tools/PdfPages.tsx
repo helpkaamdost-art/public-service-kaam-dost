@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import { formatBytes } from '@/lib/compress';
 import { loadPdfLib } from '@/lib/pdflib';
 import { openPdf } from '@/lib/pdfjs';
@@ -176,6 +177,11 @@ export default function PdfPages({
       const blob = await build(kept);
       const base = file!.name.replace(/\.pdf$/i, '');
       triggerDownload(blob, `${base}-edited.pdf`);
+
+      trackTool('edit-pdf-pages', {
+        count: kept.length,
+        direction: kept.length === pages.length ? 'rotate-only' : 'delete',
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not build the PDF');
     } finally {
@@ -201,6 +207,8 @@ export default function PdfPages({
         // the browser silently dropping all but the first.
         await new Promise((resolve) => setTimeout(resolve, 350));
       }
+
+      trackTool('edit-pdf-pages', { count: kept.length, direction: 'split' });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not split the PDF');
     } finally {

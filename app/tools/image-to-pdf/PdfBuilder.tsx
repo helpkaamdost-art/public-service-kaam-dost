@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import { buildPdf, classify, type PageSize, type PdfItem } from '@/lib/pdf';
 import { formatBytes } from '@/lib/compress';
 
@@ -73,6 +74,14 @@ export default function PdfBuilder() {
       a.download = `kaamdost-${Date.now()}.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      trackTool('build-pdf', {
+        count: items.length,
+        // Merging PDFs and converting photos land on the same tool but are
+        // different jobs, and the split decides which one to write pages for.
+        direction: items.every((it) => it.kind === 'pdf') ? 'merge' : 'images',
+        format: pageSize,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not build the PDF');
     } finally {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import { formatBytes } from '@/lib/compress';
 import {
   compressLossless,
@@ -74,6 +75,15 @@ export default function PdfCompressor({ defaultTargetKb = 200 }: { defaultTarget
               onProgress: setProgress,
             });
       publish(res);
+
+      trackTool('compress-pdf', {
+        targetKb: mode === 'lossless' ? undefined : targetKb,
+        hitTarget: res.hitTarget,
+        count: res.pageCount,
+        // Worth separating: if most people end up on the lossless button, the
+        // default is wrong. If nobody finds it, it is hidden too well.
+        direction: mode,
+      });
     } catch (e) {
       setError(
         e instanceof Error

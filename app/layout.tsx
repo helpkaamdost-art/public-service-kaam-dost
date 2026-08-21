@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Analytics from '@/components/Analytics';
 import ThemeToggle from '@/components/ThemeToggle';
 import { SITE } from '@/lib/tools';
 import './globals.css';
@@ -48,6 +49,12 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   other: { 'theme-color': '#f8fafc' },
+  // Google Search Console hands you a verification string when you add the
+  // site. Set it as an environment variable rather than committing it — it is
+  // not a secret, but it is specific to one person's account.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -133,6 +140,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </footer>
+
+        <Analytics />
       </body>
     </html>
   );

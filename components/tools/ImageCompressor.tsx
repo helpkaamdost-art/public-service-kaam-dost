@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import {
   compressToTarget,
   formatBytes,
@@ -72,6 +73,12 @@ export default function ImageCompressor({ defaultTargetKb = 50 }: { defaultTarge
       previewUrl.current = URL.createObjectURL(res.blob);
       setPreview(previewUrl.current);
       setResult(res);
+
+      trackTool('compress-image', {
+        targetKb,
+        hitTarget: res.bytes <= targetKb * KB,
+        format: format === 'image/webp' ? 'webp' : 'jpg',
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
     } finally {

@@ -138,10 +138,40 @@ export const TOOLS: Tool[] = [
   },
 ];
 
+/**
+ * The public address of the site.
+ *
+ * <p>This is baked into every canonical tag, the sitemap, robots.txt and all
+ * the JSON-LD at build time, which makes a wrong value actively harmful rather
+ * than merely untidy: a canonical tag pointing at a domain we do not control
+ * tells Google to index that one instead, and every page here becomes
+ * invisible.
+ *
+ * <p>Hence the order below. An explicit setting wins. Failing that, Vercel
+ * supplies the project's real production domain as an environment variable, so
+ * forgetting to configure anything still yields a correct address rather than
+ * a hopeful guess. Only a local build falls through to localhost — which is
+ * obviously wrong, and obviously wrong is much safer here than plausibly
+ * wrong, because a plausible mistake ships.
+ */
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, '');
+
+  const vercel =
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ??
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ??
+    process.env.NEXT_PUBLIC_VERCEL_URL ??
+    process.env.VERCEL_URL;
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+
+  return 'http://localhost:3000';
+}
+
 export const SITE = {
   name: 'KaamDost',
   tagline: 'Everyday tools that finish the job.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kaamdost.in',
+  url: resolveSiteUrl(),
   email: 'helpkaamdost@gmail.com',
 } as const;
 

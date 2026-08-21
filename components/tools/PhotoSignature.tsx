@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import { formatBytes } from '@/lib/compress';
 import {
   DIMENSION_PRESETS,
@@ -91,6 +92,15 @@ export default function PhotoSignature({
       previewUrl.current = URL.createObjectURL(prepared.blob);
       setPreview(previewUrl.current);
       setResult(prepared);
+
+      // The requested dimensions are not sent: they belong to the form the
+      // user is filling in, and combined with a timestamp they start to
+      // describe a person rather than a feature.
+      trackTool('photo-signature', {
+        targetKb,
+        hitTarget: targetKb ? prepared.blob.size <= targetKb * 1024 : undefined,
+        direction: mode,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not process this image');
     } finally {

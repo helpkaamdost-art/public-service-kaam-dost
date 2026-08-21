@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   description:
     'What KaamDost does and does not collect. Files are processed inside your browser and are never uploaded to a server.',
   alternates: { canonical: `${SITE.url}/privacy` },
+  // Useful to a person, no use to a search engine — this page exists to be
+  // read by someone already here, not to compete for a query.
+  robots: { index: true, follow: true },
 };
 
 const UPDATED = 'August 2026';
@@ -75,6 +78,60 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-lg font-semibold text-slate-900">
+            What we count, and what we deliberately do not
+          </h2>
+          <p className="mt-2">
+            We use{' '}
+            <a
+              href="https://umami.is/"
+              rel="noopener noreferrer nofollow"
+              target="_blank"
+              className="font-medium text-accent hover:underline"
+            >
+              Umami
+            </a>
+            , a privacy-focused analytics tool. It sets no cookies, does not
+            follow you across other websites, and does not build a profile of
+            you. It also honours your browser&rsquo;s &ldquo;Do Not Track&rdquo; setting —
+            if you have that on, nothing about your visit is recorded at all.
+          </p>
+
+          <p className="mt-4 font-medium text-slate-900">What is recorded</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Which page was viewed, and roughly where in the world from.</li>
+            <li>
+              Which site sent you here, so we know whether people arrive from a
+              search or a shared link.
+            </li>
+            <li>
+              That a job finished — for example &ldquo;an image was compressed,
+              the target was 50KB, it succeeded&rdquo;.
+            </li>
+          </ul>
+
+          <p className="mt-4 font-medium text-slate-900">What is never recorded</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              Your file, in any form. Not its contents, not its name, not a copy,
+              not a fragment — it never reaches a network at all.
+            </li>
+            <li>The dimensions of your photo or the pages of your document.</li>
+            <li>Your name, email, or anything that identifies you personally.</li>
+          </ul>
+
+          <p className="mt-4">
+            The reason for the third bullet in the first list is worth stating.
+            Visit counts on their own are misleading: a page can look popular
+            while everyone who lands on it gives up. Knowing how many people
+            actually got a working file out is the only way to tell when a tool
+            is too slow on a phone, or confusing, or quietly broken. We would
+            rather find that out from a counter than from someone who gave up
+            and never told us.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900">
             What our host can see
           </h2>
           <p className="mt-2">
@@ -104,10 +161,10 @@ export default function PrivacyPage() {
             If this ever changes
           </h2>
           <p className="mt-2">
-            Should analytics or advertising be added later, this page will say so
-            plainly and the date above will change. The commitment that your files
-            are processed on your own device is not something we intend to alter —
-            it is the reason the site is built the way it is.
+            Should advertising ever be added, this page will say so plainly and
+            the date above will change. The commitment that your files are
+            processed on your own device is not something we intend to alter — it
+            is the reason the site is built the way it is.
           </p>
         </section>
 

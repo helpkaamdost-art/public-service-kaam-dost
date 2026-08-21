@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { trackTool } from '@/lib/analytics';
 import { formatBytes } from '@/lib/compress';
 import {
   DPI_PRESETS,
@@ -85,6 +86,14 @@ export default function PdfToImages({
 
       urls.current = rendered.map((p) => p.previewUrl);
       setPages(rendered);
+
+      trackTool('pdf-to-images', {
+        count: rendered.length,
+        format: format === 'image/png' ? 'png' : 'jpg',
+        // Which resolution people actually pick tells us whether 150 DPI is
+        // the right default or just the one sitting in the middle.
+        dpi,
+      });
     } catch (e) {
       setError(
         e instanceof Error
