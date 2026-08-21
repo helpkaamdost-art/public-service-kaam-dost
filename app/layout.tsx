@@ -34,6 +34,33 @@ const NO_FLASH_SCRIPT = `
 })();
 `;
 
+/**
+ * Google Search Console's verification code, however it was pasted in.
+ *
+ * <p>Search Console hands you a complete HTML tag and says "copy this". The
+ * setting here wants only the code inside it, because Next builds the tag
+ * itself — so the natural thing to do produces a tag nested inside a tag, and
+ * verification fails with no useful explanation.
+ *
+ * <p>Rather than document a trap, accept both forms. If the value looks like a
+ * meta tag, take the {@code content} attribute out of it; otherwise use it as
+ * given. Surrounding whitespace and stray quotes go too, since those come free
+ * with any copy and paste.
+ *
+ * <p>This is the cheaper side of a bad trade: a few lines here, against someone
+ * staring at "verification failed" with no idea which of the two plausible
+ * things they did was wrong.
+ */
+function googleVerification(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  if (!raw) return undefined;
+
+  const fromTag = raw.match(/content\s*=\s*["']([^"']+)["']/i);
+  const code = (fromTag ? fromTag[1] : raw).trim().replace(/^["']|["']$/g, '');
+
+  return code.length > 0 ? code : undefined;
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
@@ -49,11 +76,8 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   other: { 'theme-color': '#f8fafc' },
-  // Google Search Console hands you a verification string when you add the
-  // site. Set it as an environment variable rather than committing it — it is
-  // not a secret, but it is specific to one person's account.
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+  verification: googleVerification()
+    ? { google: googleVerification() }
     : undefined,
 };
 
